@@ -1,0 +1,39 @@
+{
+  "name": "chinwag",
+  "productName": "Chinwag",
+  "version": "1.0.0",
+  "description": "Turn web apps like WhatsApp, Discord and Slack into Linux desktop apps, as separate windows or tabs",
+  "license": "MIT",
+  "main": "dist/main/index.js",
+  "desktopName": "chinwag.desktop",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && install-electron && electron .",
+    "test": "tsc -p tsconfig.test.json && node --test .test-build/test/*.test.js",
+    "format": "biome format --write .",
+    "lint": "biome lint .",
+    "dist": "npm run build && electron-builder --linux --publish never",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^22.20.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2",
+    "vitepress": "^1.6.4"
+  },
+  "author": {
+    "name": "muizzyranking",
+    "email": "muizzyranking@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/muizzyranking/chinwag",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muizzyranking/chinwag.git"
+  }
+}
