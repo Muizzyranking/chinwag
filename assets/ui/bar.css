@@ -1,0 +1,150 @@
+body {
+  overflow: hidden;
+  user-select: none;
+  background: var(--sunken);
+}
+nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100vh;
+  padding: 10px 0;
+}
+#tabs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+.tab,
+.tool {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  color: var(--muted);
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast),
+    transform var(--t-fast) var(--ease);
+}
+.tab:hover,
+.tool:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.tab:active,
+.tool:active {
+  transform: scale(0.96);
+}
+.tool[aria-current="true"] {
+  background: var(--hover);
+  color: var(--text);
+}
+.tab .app-icon {
+  --s: 30px;
+  transition:
+    opacity var(--t-base),
+    filter var(--t-base),
+    transform var(--t-base) var(--ease);
+}
+.tab:hover .app-icon {
+  transform: scale(1.05);
+}
+.tab.asleep .app-icon {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.tab .badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 17px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--sunken);
+  animation: pop var(--t-slow) var(--ease);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+/* The marker slides to whichever tab is open. */
+#marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 20px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ink);
+  transform: translate(var(--x, 0), var(--y, 0));
+  opacity: 0;
+  transition:
+    transform var(--t-slow) var(--ease),
+    opacity var(--t-base);
+}
+#marker.on {
+  opacity: 1;
+}
+body[data-position="left"] nav {
+  border-right: 1px solid var(--line);
+}
+body[data-position="right"] nav {
+  border-left: 1px solid var(--line);
+}
+body[data-position="right"] #marker {
+  left: auto;
+  right: 0;
+  border-radius: 3px 0 0 3px;
+}
+body[data-position="top"] nav {
+  flex-direction: row;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+body[data-position="top"] #tabs {
+  flex-direction: row;
+  height: 100%;
+  width: auto;
+  padding: 0 2px;
+}
+body[data-position="top"] .foot {
+  flex-direction: row;
+}
+body[data-position="top"] #marker {
+  top: auto;
+  bottom: 0;
+  width: 20px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+}

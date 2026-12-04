@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; img-src 'self' data:; script-src 'self'"
+    />
+    <title>Chinwag</title>
+    <link rel="stylesheet" href="ui.css" />
+    <link rel="stylesheet" href="home.css" />
+  </head>
+  <body>
+    <div id="welcome" hidden></div>
+    <div class="shell" id="shell">
+      <aside class="side">
+        <div class="brand">
+          <img src="../icons/128x128.png" alt="" width="30" height="30" /><b
+            >Chinwag</b
+          >
+        </div>
+        <nav id="nav" aria-label="Settings sections"></nav>
+        <small id="version"></small>
+      </aside>
+      <main id="main">
+        <section id="page-apps" class="page" aria-labelledby="h-apps">
+          <header class="page-head">
+            <div>
+              <h1 id="h-apps">Apps</h1>
+              <p>The web apps you use, as desktop apps.</p>
+            </div>
+            <div class="head-actions">
+              <button id="reorder-btn" class="btn" type="button"></button
+              ><button id="add-btn" class="btn primary" type="button"></button>
+            </div>
+          </header>
+          <div id="empty" class="empty" hidden></div>
+          <div id="list" class="list"></div>
+          <button id="add-row" class="add-row" type="button"></button>
+        </section>
+        <section id="page-links" class="page" aria-labelledby="h-links" hidden>
+          <header class="page-head">
+            <div>
+              <h1 id="h-links">Links</h1>
+              <p>Open links in the right app, wherever you click them.</p>
+            </div>
+            <button id="rule-btn" class="btn primary" type="button"></button>
+          </header>
+          <h2 class="group-title">Open a link now</h2>
+          <form id="open-link" class="card open-link" autocomplete="off"></form>
+          <h2 class="group-title">Links Chinwag opens</h2>
+          <div id="schemes" class="card list-card"></div>
+          <p id="schemes-empty" class="hint" hidden>
+            Add an app and its links show up here.
+          </p>
+          <div id="choice-block">
+            <h2 class="group-title">
+              When more than one app could open a link
+            </h2>
+            <div id="choices" class="card list-card"></div>
+          </div>
+          <p class="hint">
+            Links to a service's website, such as a WhatsApp or Slack address
+            clicked inside another app, open in that app too. Each app has a
+            switch for it. <span id="help-links"></span>
+          </p>
+        </section>
+        <section id="page-prefs" class="page" aria-labelledby="h-prefs" hidden>
+          <header class="page-head">
+            <div>
+              <h1 id="h-prefs">Preferences</h1>
+              <p>How Chinwag looks and behaves.</p>
+            </div>
+          </header>
+          <div id="prefs"></div>
+        </section>
+      </main>
+    </div>
+    <script src="../../dist/ui/common.js"></script>
+    <script src="../../dist/ui/home.js"></script>
+  </body>
+</html>
