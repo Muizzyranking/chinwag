@@ -1,0 +1,54 @@
+# Maintainer: Your Name <you@example.com>
+pkgname=chinwag-bin
+_name=chinwag
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Web apps as desktop apps, in separate windows or tabs'
+arch=('x86_64')
+url='https://github.com/muizzyranking/chinwag'
+license=('MIT')
+depends=('alsa-lib' 'gtk3' 'libcups' 'libnotify' 'mesa' 'nss' 'xdg-utils')
+provides=("$_name")
+conflicts=("$_name")
+options=('!strip' '!debug')
+source=("$_name-$pkgver-linux-x64.tar.gz::$url/releases/download/v$pkgver/chinwag-linux-x64.tar.gz"
+        "$_name-$pkgver-src.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP'
+            'SKIP')
+
+package() {
+  # The app: everything in the release tarball goes to /opt/chinwag
+  install -d "$pkgdir/opt/$_name"
+  cp -a "$srcdir/chinwag-linux-x64/." "$pkgdir/opt/$_name/"
+  install -d "$pkgdir/usr/bin"
+  ln -s "/opt/$_name/chinwag" "$pkgdir/usr/bin/chinwag"
+
+  # Electron's sandbox helper relies on user namespaces, which Arch's kernel has
+  chmod 0755 "$pkgdir/opt/$_name/chrome-sandbox"
+
+  # Launcher entry
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/chinwag.desktop" <<DESKTOP
+[Desktop Entry]
+Name=Chinwag
+Exec=/usr/bin/chinwag %U
+Terminal=false
+Type=Application
+Icon=chinwag
+StartupWMClass=chinwag
+Categories=Network;
+Actions=quit;
+Comment=Turn web apps like WhatsApp, Discord and Slack into Linux desktop apps, as separate windows or tabs
+
+[Desktop Action quit]
+Name=Quit Chinwag
+Exec=/usr/bin/chinwag --quit
+DESKTOP
+
+  # Icons and licence come from the source archive of the same tag
+  local src="$srcdir/$_name-$pkgver"
+  for size in 16 32 48 64 128 256 512; do
+    install -Dm644 "$src/assets/icons/${size}x${size}.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/chinwag.png"
+  done
+  install -Dm644 "$src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
