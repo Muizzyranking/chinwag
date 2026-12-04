@@ -1,0 +1,117 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. The more of this you fill in, the faster it can be fixed.
+        Please check the [troubleshooting page](https://muizzyranking.github.io/chinwag/troubleshooting) first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you get instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Chinwag
+        2. ...
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Chinwag version
+      description: Shown at the bottom of the Chinwag window (Settings).
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: distro
+    attributes:
+      label: Distribution
+      options:
+        - Arch Linux
+        - Arch based (Manjaro, EndeavourOS, CachyOS, ...)
+        - Fedora
+        - Ubuntu
+        - Debian
+        - Debian or Ubuntu based (Mint, Pop!_OS, ...)
+        - openSUSE
+        - NixOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop or window manager
+      description: For example GNOME 47, KDE Plasma 6, Hyprland 0.57, sway, i3.
+    validations:
+      required: true
+  - type: dropdown
+    id: session
+    attributes:
+      label: Session type
+      description: Run `echo $XDG_SESSION_TYPE` if you are not sure.
+      options:
+        - Wayland
+        - X11
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Release package (.pacman)
+        - Release package (.rpm)
+        - Release package (.deb)
+        - Tarball
+        - AUR
+        - Built from source
+        - Other
+    validations:
+      required: false
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Layout
+      options:
+        - Tabs in one window
+        - Separate apps
+        - Not sure
+    validations:
+      required: false
+  - type: input
+    id: app
+    attributes:
+      label: Which app or website?
+      description: For example WhatsApp, Slack, or a custom website address.
+    validations:
+      required: false
+  - type: textarea
+    id: report
+    attributes:
+      label: Diagnostic report (optional)
+      description: |
+        Helpful for slow starts, lag and crashes, and fine to leave empty. In Chinwag open
+        **Settings → Diagnostic report → Copy report**, or run `chinwag --report`, and paste it here.
+        It lists how recent launches started, graphics features and free memory. Links on the
+        command line are removed. It holds no messages or sign-ins, but read it before you post.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots, logs from a terminal (`chinwag` run from a shell), what you already tried.
+    validations:
+      required: false
