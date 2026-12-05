@@ -6,7 +6,18 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!package-lock.json", "!**/*.vue"]
+    "includes": [
+      "**",
+      "!package-lock.json",
+      "!**/*.vue",
+      "!**/*.md",
+      "!docs/.vitepress/dist",
+      "!docs/.vitepress/cache",
+      "!release",
+      "!dist",
+      "!.test-build",
+      "!node_modules"
+    ]
   },
   "formatter": {
     "enabled": true,
