@@ -11,7 +11,7 @@ files:
   - package.json
 
 linux:
-  target: [deb, rpm, pacman, tar.gz]
+  target: [deb, rpm, pacman, tar.gz, AppImage]
   executableName: chinwag
   icon: assets/icons
   category: Network
