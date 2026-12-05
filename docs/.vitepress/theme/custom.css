@@ -29,7 +29,6 @@
   --vp-c-text-2: #a0a0ab;
   --vp-c-text-3: #70707b;
 }
-.VPNav,
 .VPNavBar {
   backdrop-filter: saturate(1.4) blur(14px);
 }
