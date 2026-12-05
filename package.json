@@ -42,6 +42,7 @@
     "test": "tsc -p tsconfig.test.json && node --test .test-build/test/*.test.js",
     "format": "biome format --write .",
     "lint": "biome lint .",
+    "check": "biome check --write .",
     "dist": "npm run build && electron-builder --linux --publish never",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs"
