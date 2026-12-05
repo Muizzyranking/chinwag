@@ -3,9 +3,39 @@
   "productName": "Chinwag",
   "version": "1.0.0",
   "description": "Turn web apps like WhatsApp, Discord and Slack into Linux desktop apps, as separate windows or tabs",
+  "keywords": [
+    "linux",
+    "desktop",
+    "whatsapp",
+    "whatsapp-linux",
+    "telegram",
+    "discord",
+    "slack",
+    "teams",
+    "zoom",
+    "electron",
+    "typescript",
+    "wayland",
+    "hyprland",
+    "web-apps",
+    "tray",
+    "deep-links"
+  ],
   "license": "MIT",
   "main": "dist/main/index.js",
   "desktopName": "chinwag.desktop",
+  "author": {
+    "name": "muizzyranking",
+    "email": "muizzyranking@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/muizzyranking/chinwag",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muizzyranking/chinwag.git"
+  },
+  "bugs": {
+    "url": "https://github.com/muizzyranking/chinwag/issues"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && install-electron && electron .",
@@ -26,14 +56,5 @@
     "electron-builder": "^26.18.0",
     "typescript": "^7.0.2",
     "vitepress": "^1.6.4"
-  },
-  "author": {
-    "name": "muizzyranking",
-    "email": "muizzyranking@users.noreply.github.com"
-  },
-  "homepage": "https://github.com/muizzyranking/chinwag",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/muizzyranking/chinwag.git"
   }
 }
