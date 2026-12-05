@@ -1,3 +1,7 @@
+---
+description: "Install Chinwag, pick tabs or separate windows, and add your first web app as a Linux desktop app."
+---
+
 # Getting started
 
 ## First start
@@ -31,13 +35,13 @@ bottom of the tab bar. See [Apps](/apps).
 
 ## Where to go next
 
-| I want to…                                | Read                                |
-| ----------------------------------------- | ----------------------------------- |
-| Add, rename, hide, reorder or remove apps | [Apps](/apps)                       |
-| Have links open in Chinwag                | [Links and schemes](/links)         |
-| Understand every switch                   | [Settings](/settings)               |
-| Keep it in the tray, or start it at login | [Tray and startup](/startup)        |
-| Fix something                             | [Troubleshooting](/troubleshooting) |
+| I want to… | Read |
+| --- | --- |
+| Add, rename, hide, reorder or remove apps | [Apps](/apps) |
+| Have links open in Chinwag | [Links and schemes](/links) |
+| Understand every switch | [Settings](/settings) |
+| Keep it in the tray, or start it at login | [Tray and startup](/startup) |
+| Fix something | [Troubleshooting](/troubleshooting) |
 
 <style>
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }

@@ -1,14 +1,20 @@
+---
+description: "Start Chinwag when you log in, keep it in the tray, or quit completely when you close the window."
+---
+
 # Tray and startup
 
 Three independent switches under **Settings → Preferences → Tray and startup**.
 
-| Show a tray icon | Keep running when closed | What happens when you close the window                    |
-| :--------------: | :----------------------: | --------------------------------------------------------- |
-|        On        |            On            | Chinwag hides in the tray and keeps notifying you.        |
-|        On        |           Off            | Chinwag quits. The tray icon is there only while it runs. |
-|       Off        |          (off)           | Chinwag quits.                                            |
+| Show a tray icon | Keep running when closed | What happens when you close the window |
+| :-: | :-: | --- |
+| On | On | Chinwag hides in the tray and keeps notifying you. |
+| On | Off | Chinwag quits. The tray icon is there only while it runs. |
+| Off | (off) | Chinwag quits. |
 
 So you can have a tray without anything staying in the background after you close the window.
+
+<Shot name="tray-menu" alt="The tray menu" hint="The tray menu open in your panel: Show Chinwag, the apps, Settings, Quit." />
 
 In the separate layout each app has its own tray icon, with the same rules.
 

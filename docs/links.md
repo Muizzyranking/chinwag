@@ -1,3 +1,7 @@
+---
+description: "Make links like tg://, whatsapp:// and mailto: open in the right Chinwag app, and add link types for apps of your own."
+---
+
 # Links and schemes
 
 Chinwag can open links in the right app: a `tg://` link from a web page, a Discord invite
@@ -12,25 +16,28 @@ A **web link** starts with `https://`, like `https://discord.gg/abc` or
 
 A **scheme link** starts with a short name instead, like `tg://resolve?domain=durov` or
 `whatsapp://send?phone=…`. The name before the colon is the **scheme**. It is a message to
-your computer: "open this with the program that handles _this_ name". Programs register for
+your computer: "open this with the program that handles *this* name". Programs register for
 the names they handle. Browsers pass scheme links to whoever registered.
 
 ## Schemes that apps already have
 
 These are built in. You do not set anything up.
 
-| App      | Schemes     | Web links it understands                      |
-| -------- | ----------- | --------------------------------------------- |
-| WhatsApp | `whatsapp:` | `wa.me`, `api.whatsapp.com`, invite links     |
-| Telegram | `tg:`       | `t.me` addresses                              |
-| Discord  | `discord:`  | `discord.gg`, `discord.com/channels`, invites |
-| Slack    | `slack:`    | `*.slack.com` links                           |
-| Teams    | `msteams:`  | `teams.microsoft.com` and meeting links       |
-| X        | `twitter:`  | `x.com` and `twitter.com` posts and profiles  |
-| LinkedIn | none        | `linkedin.com` pages and posts                |
+| App | Schemes | Web links it understands |
+| --- | --- | --- |
+| WhatsApp | `whatsapp:` | `wa.me`, `api.whatsapp.com`, invite links |
+| Telegram | `tg:` | `t.me` addresses |
+| Discord | `discord:` | `discord.gg`, `discord.com/channels`, invites |
+| Slack | `slack:` | `*.slack.com` links |
+| Teams | `msteams:` | `teams.microsoft.com` and meeting links |
+| X | `twitter:` | `x.com` and `twitter.com` posts and profiles |
+| Zoom | `zoommtg:`, `zoomus:` | `zoom.us/j/…` invite links |
+| LinkedIn | none | `linkedin.com` pages and posts |
 
-LinkedIn has no scheme on Linux: its `linkedin://` is for phones. That is why it only
-opens web links. You can still give any app a scheme of your own, below.
+LinkedIn does not use a scheme, so it opens web links only.
+
+An app that is not on this list can have a scheme too. You can tell Chinwag about it. See
+[Your own link types](#your-own-link-types).
 
 ## Making Chinwag the handler
 
@@ -58,63 +65,56 @@ The Links page, an app's options and the **Any website** form all have **Add a l
 You choose three things:
 
 1. **The app** that should open it.
-2. **A scheme**, such as `mymail`. Letters, digits, `+`, `-` and `.`, starting with a letter.
+2. **A scheme**, such as `mailto`. Letters, digits, `+`, `-` and `.`, starting with a letter.
    Web schemes such as `http` and a few system ones are not allowed.
 3. **The address to open**, with placeholders for what was in the link.
 
-| Placeholder    | Is replaced with                               |
-| -------------- | ---------------------------------------------- |
-| `{url}`        | The whole link, encoded                        |
-| `{path}`       | What follows `scheme:` and any `//`, up to `?` |
-| `{query}`      | The part after `?`                             |
+| Placeholder | Is replaced with |
+| --- | --- |
+| `{url}` | The whole link, encoded |
+| `{path}` | What follows `scheme:` and any `//`, up to `?` |
+| `{query}` | The part after `?` |
 | `{param:name}` | One value from the query, such as `{param:id}` |
 
-Example. Scheme `mymail`, address `https://mail.example.com/compose?to={path}`:
+Example. Scheme `mailto`, address `https://mail.google.com/mail/?view=cm&to={path}`:
 
-| A link such as           | Opens                                                 |
-| ------------------------ | ----------------------------------------------------- |
-| `mymail:ada@example.com` | `https://mail.example.com/compose?to=ada@example.com` |
+| A link such as | Opens |
+| --- | --- |
+| `mailto:ada@example.com` | `https://mail.google.com/mail/?view=cm&to=ada@example.com` |
 
 A live preview under the fields shows what a sample link would open.
 
 **Safety.** The address must be `https://` and written with its own domain, and that domain
 must be one of the app's domains. A link therefore cannot send an app somewhere else.
 
-### Adding a scheme to an app that has none
+<Shot name="custom-website" alt="Adding a website with a link type" hint="The Add a website form with one link type and the preview line visible." />
 
-Open the app's options (or use the Links page) and **Add a link type**. This works for
-built-in apps too, such as LinkedIn: give it `linkedin-open` and
-`https://www.linkedin.com/{path}`, and `linkedin-open:feed/` opens the feed. Your new scheme is
-claimed for you straight away.
+### Example: open email links in Gmail
 
-### Example: Reddit
+Every email link on a web page or in a document starts with `mailto:`, for example
+`mailto:ada@example.com?subject=Hello`. Normally nothing on a Linux desktop opens it. Here is how
+to make those links open a new message in Gmail inside Chinwag.
 
-Reddit has no desktop app on Linux and no scheme for the web version, so this is a good case
-for inventing one. The scheme is yours; nothing else needs to know it.
-
-1. **Add an app** → **Any website**. Name it `Reddit`, address `https://www.reddit.com`.
-2. Open its options and **Add a link type**. Scheme `reddit`, address
-   `https://www.reddit.com/{path}`.
-3. Claim it (it is claimed for you straight away), then test it from a terminal:
+1. Press **Add app**, choose **Any website**, name it `Gmail` and use the address
+   `https://mail.google.com`.
+2. Open Gmail's options and press **Add a link type**.
+3. In the first box type `mailto`. In the second type
+   `https://mail.google.com/mail/?view=cm&to={path}&{query}`.
+4. Save. Chinwag now handles `mailto:` links.
+5. Try it. Run this in a terminal, or paste the link into **Links → Open a link now**:
 
 ```sh
-xdg-open "reddit:r/archlinux"
+xdg-open "mailto:ada@example.com?subject=Hello"
 ```
 
-Reddit opens on `https://www.reddit.com/r/archlinux`. Type the scheme without `://`.
-Reddit's own phone apps use `reddit://`, which is a different thing that desktops do not
-handle, which is why a scheme of your own is needed.
+A Gmail compose window opens addressed to `ada@example.com` with the subject filled in.
 
-The same idea works for any site you use: Linear, Notion, a company wiki. Pick a scheme,
-give the address with `{path}` or `{param:name}` where the link's content goes.
+What the boxes mean: the **first box** is the start of the link, before the colon, typed without
+`://`. The **second box** is the web address Chinwag opens instead. `{path}` becomes
+`ada@example.com`, the part after `mailto:`. `{query}` becomes `subject=Hello`, the part after `?`.
 
-### Example: Zoom
-
-Zoom's desktop app opens links like `zoommtg://zoom.us/join?confno=123456789`. To send them to
-Zoom's web client instead, add Zoom as a website (`https://zoom.us`) and a link type with scheme
-`zoommtg` and address `https://zoom.us/wc/{param:confno}/join`. Zoom's own site decides what
-the web client accepts, so check a real invitation before you rely on it. Passcodes
-(`pwd=`) are not carried over by this address.
+The same steps work for any app that has a link of its own. Find out what its links look like,
+type the start in the first box, and write the matching web address in the second.
 
 ## Opening a link right now
 

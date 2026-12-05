@@ -1,3 +1,7 @@
+---
+description: "Tips for Chinwag on Hyprland, sway, i3, GNOME and KDE: notifications, focus, workspaces, screen sharing and more."
+---
+
 # Tips
 
 Small things that make Chinwag nicer to live with. The first half applies everywhere. Then
@@ -8,9 +12,8 @@ come sections for particular desktops and window managers.
 **Give each person their own sign-in.** Add the same service twice (two WhatsApp accounts, a
 work and a personal Slack) and each copy keeps its own session. See [Apps](/apps).
 
-**Start with the layout you will actually use.** Tabs suit a laptop with one busy window.
-Separate apps suit a tiling window manager or a big screen, because each app can sit on its own
-workspace. Switching later keeps your sign-ins.
+**Tabs or separate apps is only a preference.** Tabs keep everything in one window. Separate apps give each
+service its own window and launcher entry. Neither is better, and you can switch whenever you like without signing in again.
 
 **Let sleeping apps sleep.** Turn on **Sleep when idle** for apps you only check now and then.
 The trade-off: a sleeping app cannot notify you, so leave it off for chat apps you rely on.
@@ -27,7 +30,7 @@ xdg-mime query default x-scheme-handler/tg
 It prints the launcher entry that owns it. `chinwag-links.desktop` means Chinwag.
 
 **Invent link types for sites you like.** The link type form takes any scheme and an address with
-`{path}` in it. See [the Reddit example](/links#example-reddit).
+`{path}` in it. See [the Gmail example](/links#example-open-email-links-in-gmail).
 
 **Pin a launcher to a key.** In the separate layout, `chinwag --app=<id>` opens one app,
 so you can give it a shortcut in any desktop. The id is shown in the app's launcher entry and in its options.
@@ -43,12 +46,25 @@ handy before an update.
 
 ## Notifications
 
-- Notifications go to your desktop's own notification daemon (mako, dunst, GNOME, KDE). Chinwag
-  does not draw its own, so do-not-disturb modes there apply.
-- If a notification arrives but clicking it does not raise the window, your window manager is
-  blocking focus requests. See the window manager notes below.
-- If you see none at all, check that `notify-send "test"` works. If that is silent too, the
-  problem is the daemon, not Chinwag.
+Many apps show a desktop notification and also play their own sound. If you also hear your
+desktop's notification sound, you get two sounds at once. Turning one of them off fixes it:
+
+- **Keep the app's own sound, silence the desktop's.** Set your notification daemon (mako,
+  dunst, GNOME, KDE) to be silent. Each app then keeps its own recognisable sound, and the
+  desktop only shows the pop-up.
+- **Keep the desktop's sound, silence the app's.** Turn the sound off inside the app. In WhatsApp
+  Web: *Settings → Notifications → Sounds*. Telegram, Discord and Slack have a similar switch in
+  their own notification settings. Chinwag leaves this to each app on purpose, because muting a
+  page completely would also mute calls and voice messages.
+
+More about notifications:
+
+- Notifications go to your desktop's own notification daemon. Chinwag does not draw its own, so
+  do-not-disturb modes there apply.
+- If a notification arrives but clicking it does not bring the window forward, your window
+  manager is refusing the request. See the notes for your desktop below.
+- If you see none at all, run `notify-send "test"` in a terminal. If that shows nothing either,
+  the problem is the notification daemon, not Chinwag.
 
 ## Screen sharing and calls on Wayland
 
@@ -65,43 +81,63 @@ apps you rarely use, and turn off **Keep running when closed** if you only open 
 
 ## Hyprland
 
-Class names: the main window is `chinwag`, a separate app is `chinwag-<id>`. The pattern
-`^chinwag(-.*)?$` matches all of them. These snippets use the Lua configuration.
+These snippets use Hyprland's Lua configuration.
 
 ::: warning Checked against community documentation
 The function names below (`hl.bind`, `hl.exec_cmd`, `hl.dsp.exec_cmd`, `hl.window_rule`,
-`hl.on`) match the published Lua API reference. The exact set of rule fields can change between
-Hyprland releases, so if something is rejected, compare with the
-[Hyprland wiki](https://wiki.hypr.land/) for your version.
+`hl.on`) match the published Lua API reference. Rule fields can change between Hyprland
+releases, so if something is rejected, compare with the [Hyprland wiki](https://wiki.hypr.land/)
+for your version.
 :::
 
-**Let Chinwag raise its window** when you click a notification or a link:
+### Make notifications and links bring the window forward
+
+By default Hyprland does not switch to a window that asks for attention. When you click a
+notification, or open a link that belongs to one of your apps, the window opens or updates in
+the background and you are left where you were. This rule tells Hyprland to focus it:
 
 ```lua
 hl.window_rule({ match = { class = "^chinwag(-.*)?$" }, focus_on_activate = true })
 ```
 
-**Start at login.** Hyprland does not read the autostart folder (unless you start it with
-`uwsm`), so use the startup event:
+**What `class` is.** Every window has a class name that window managers use to recognise it. It
+is how the rule above knows which windows are Chinwag's. Chinwag's windows are named like this:
+
+| Window | Class |
+| --- | --- |
+| Chinwag itself | `chinwag` |
+| A separate app, such as WhatsApp | `chinwag-whatsapp` |
+
+`^chinwag(-.*)?$` is a pattern that matches all of them. To see the class of any window, run
+`hyprctl clients` and look for `class:`.
+
+### Start Chinwag when you log in
+
+Hyprland does not read the autostart folder (unless you start it with `uwsm`), so the
+**Start when I log in** switch alone does nothing. Add this instead:
 
 ```lua
 hl.on("hyprland.start", function() hl.exec_cmd("chinwag --hidden") end)
 ```
 
-**Put an app on its own workspace** (separate layout):
+### Using the class for more
+
+These need the **separate apps** layout, where each app has its own window and class.
+
+Put an app on its own workspace:
 
 ```lua
 hl.window_rule({ match = { class = "^chinwag-whatsapp$" }, workspace = "3" })
 ```
 
-**A key for each app:**
+A key for each app:
 
 ```lua
 hl.bind("SUPER+W", hl.dsp.exec_cmd("chinwag --app=whatsapp"))
 hl.bind("SUPER+T", hl.dsp.exec_cmd("chinwag --app=telegram"))
 ```
 
-**Open an app floating at a set size** (handy for a chat you want beside your editor):
+Open an app floating at a set size:
 
 ```lua
 hl.window_rule({
@@ -111,16 +147,14 @@ hl.window_rule({
 })
 ```
 
-**A scratchpad chat.** Hyprland has special workspaces that you toggle on and off, which suits
-a chat window. Move a window there with a rule, and toggle it from a key with
-`hl.dsp.workspace.toggle_special`. The Lua reference lists both functions; the exact
-rule value for a special workspace (`special:name`) is not shown in the examples we could check,
-so verify it on your version.
+Hyprland also has special workspaces, a hidden workspace you toggle with a key, which suits a
+chat window. The Lua reference lists `hl.dsp.workspace.toggle_special`, but the exact rule value
+that sends a window there was not in the examples we could check, so confirm it on your version.
 
-**Tray in waybar.** Add the `tray` module to waybar. With the tray off in Chinwag's settings
-there is nothing to show, and with it on you get one icon with Show, Settings and Quit.
+### Tray and lag
 
-**Slow or laggy?** Try the X11 display system in Settings. See [Desktop notes](/desktop#lag-on-wayland).
+Add the `tray` module to waybar to see Chinwag's tray icon. If scrolling or typing lags, try the X11
+display system in Settings. See [Desktop notes](/desktop#lag-on-wayland).
 
 ## Sway
 
@@ -157,10 +191,10 @@ there with no setting needed.
 ## KDE Plasma
 
 - The tray works out of the box.
-- **Start when I log in** works as is, and shows up under _System Settings → Autostart_.
-- To pin an app to a virtual desktop, open _System Settings → Window Management → Window Rules_
+- **Start when I log in** works as is, and shows up under *System Settings → Autostart*.
+- To pin an app to a virtual desktop, open *System Settings → Window Management → Window Rules*
   and match the window class `chinwag-<id>`.
-- Notifications follow the rules in _System Settings → Notifications_, per application.
+- Notifications follow the rules in *System Settings → Notifications*, per application.
 
 ## Other desktops
 

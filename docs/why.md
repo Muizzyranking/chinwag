@@ -1,3 +1,7 @@
+---
+description: "Why use Chinwag instead of a browser shortcut: separate sign-ins, launcher entries, link handling and notifications."
+---
+
 # Why Chinwag
 
 Some chat services have no Linux app, and others keep interrupting you to update.

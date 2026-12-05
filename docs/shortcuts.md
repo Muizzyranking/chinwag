@@ -1,15 +1,19 @@
+---
+description: "Keyboard shortcuts for switching tabs and apps in Chinwag."
+---
+
 # Shortcuts
 
-| Keys                     | Action                   | Tabs | Separate apps |
-| ------------------------ | ------------------------ | :--: | :-----------: |
-| Ctrl+1 … Ctrl+9          | Pick a tab               |  ✓   |               |
-| Ctrl+Tab, Ctrl+Shift+Tab | Next or previous tab     |  ✓   |               |
-| Ctrl+Shift+B             | Show or hide the tab bar |  ✓   |               |
-| Ctrl+,                   | Settings                 |  ✓   |               |
-| Ctrl+R                   | Reload                   |  ✓   |       ✓       |
-| Ctrl+ +, Ctrl+ -, Ctrl+0 | Zoom                     |  ✓   |       ✓       |
-| Ctrl+W                   | Close the window         |  ✓   |       ✓       |
-| Ctrl+Q                   | Quit                     |  ✓   |       ✓       |
+| Keys | Action | Tabs | Separate apps |
+| --- | --- | :-: | :-: |
+| Ctrl+1 … Ctrl+9 | Pick a tab | ✓ | |
+| Ctrl+Tab, Ctrl+Shift+Tab | Next or previous tab | ✓ | |
+| Ctrl+Shift+B | Show or hide the tab bar | ✓ | |
+| Ctrl+, | Settings | ✓ | |
+| Ctrl+R | Reload | ✓ | ✓ |
+| Ctrl+ +, Ctrl+ -, Ctrl+0 | Zoom | ✓ | ✓ |
+| Ctrl+W | Close the window | ✓ | ✓ |
+| Ctrl+Q | Quit | ✓ | ✓ |
 
 With tabs, Chinwag takes these keys before the site sees them. As separate apps, the tab
 shortcuts and Ctrl+, are left to the site, which often uses them itself. Reach Settings from

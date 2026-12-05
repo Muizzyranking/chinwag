@@ -1,4 +1,21 @@
+---
+description: "Fix common Chinwag problems: links that do nothing, missing notifications, tray icon, lag on Wayland, offline banner."
+---
+
 # Troubleshooting
+
+## "No internet connection" strip
+
+When your computer loses its connection, or an app cannot load because of it, a strip appears
+across the top of that app: **No internet connection**. You do not have to do anything. As soon
+as the connection is back, Chinwag reloads the app and the strip goes away.
+
+**Retry now** checks straight away instead of waiting. If it says **Still offline**, the
+connection really is down. Because the app is reloaded when the connection returns, a half-written
+message in it may be lost.
+
+If the strip stays after you are online, press Ctrl+R to reload by hand. Some networks (hotel or
+office Wi-Fi) sign you in on a web page first; do that, then press **Retry now**.
 
 ## Links do nothing
 

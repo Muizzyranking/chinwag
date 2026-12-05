@@ -1,3 +1,7 @@
+---
+description: "How to build, test and contribute to Chinwag, an open source Electron app for Linux."
+---
+
 # Contributing
 
 ## Set up

@@ -1,3 +1,7 @@
+---
+description: "How Chinwag works inside: hub and standalone processes, link routing, icons and settings."
+---
+
 # How it works
 
 ## Processes
@@ -25,18 +29,18 @@ Only the hub writes `settings.json`.
 
 ## Source
 
-| File                                             | Job                                                                                                 |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `src/shared/`                                    | Logic with no Electron: catalog, settings, link parsing, layout, icons, launcher text. Unit tested. |
-| `src/main/index.ts`                              | Decides which part this process plays; applies the display setting                                  |
-| `src/main/hub.ts`                                | Settings window, tabs, tray, changes to apps                                                        |
-| `src/main/standalone.ts`                         | One app in its own window                                                                           |
-| `src/main/page.ts`                               | A loaded site: navigation rules, retries, unread count                                              |
-| `src/main/web.ts`                                | Sessions and permissions                                                                            |
-| `src/main/links.ts`, `register.ts`, `deliver.ts` | Choosing where a link goes, claiming schemes, handing WhatsApp links over                           |
-| `src/ui/`, `assets/ui/`                          | Settings page and tab bar                                                                           |
-| `src/main/notify.ts`, `src/preload/web.ts`       | Notifications                                                                                       |
-| `src/preload/home.ts`, `bar.ts`                  | Chinwag's own two pages                                                                             |
+| File | Job |
+| --- | --- |
+| `src/shared/` | Logic with no Electron: catalog, settings, link parsing, layout, icons, launcher text. Unit tested. |
+| `src/main/index.ts` | Decides which part this process plays; applies the display setting |
+| `src/main/hub.ts` | Settings window, tabs, tray, changes to apps |
+| `src/main/standalone.ts` | One app in its own window |
+| `src/main/page.ts` | A loaded site: navigation rules, retries, unread count |
+| `src/main/web.ts` | Sessions and permissions |
+| `src/main/links.ts`, `register.ts`, `deliver.ts` | Choosing where a link goes, claiming schemes, handing WhatsApp links over |
+| `src/ui/`, `assets/ui/` | Settings page and tab bar |
+| `src/main/notify.ts`, `src/preload/web.ts` | Notifications |
+| `src/preload/home.ts`, `bar.ts` | Chinwag's own two pages |
 
 ## Notifications
 

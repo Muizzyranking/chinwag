@@ -1,3 +1,7 @@
+---
+description: "Install Chinwag on Arch, Fedora or Ubuntu with one curl command, check the download, update, or build it from source."
+---
+
 # Install
 
 Chinwag is for x86_64 Linux. Packages exist for Arch, Fedora and Ubuntu.
@@ -48,6 +52,23 @@ Replace `latest/download` with `download/v1.0.0` (or any other tag):
 curl -LO https://github.com/muizzyranking/chinwag/releases/download/v1.0.0/chinwag-linux-x64.pacman
 ```
 
+### Any distribution: the AppImage
+
+One file that runs on most distributions without installing anything.
+
+```sh
+curl -LO https://github.com/muizzyranking/chinwag/releases/latest/download/chinwag-linux-x64.AppImage
+chmod +x chinwag-linux-x64.AppImage
+./chinwag-linux-x64.AppImage
+```
+
+- It needs FUSE 2 to start (`libfuse2` on Ubuntu, `fuse2` on Arch and Fedora). Without it, run
+  `./chinwag-linux-x64.AppImage --appimage-extract-and-run`.
+- On Ubuntu 24.04 and later, the system restricts the sandbox Chromium needs, so an AppImage may refuse to
+  start. Use the `.deb` there.
+- It does not add a launcher entry for the main program, but links and your apps' launcher entries still
+  work. Keep the file in one place, because those entries point to it.
+
 ### Any distribution: the tarball
 
 `chinwag-linux-x64.tar.gz` holds the unpacked app, for distributions without a package.
@@ -65,21 +86,19 @@ It does not add a launcher entry or an icon; the packages do.
 Run the same commands again. Your apps and settings live in `~/.config/Chinwag`
 and are kept.
 
-### Arch User Repository
+### Package repositories
 
-A `chinwag-bin` AUR package is planned. Until it is published, use the commands above.
-
-If the page has no releases yet, build it yourself.
+Apt, dnf and AUR packages are planned, so that `apt install chinwag` and updates work. Until then, use the commands above.
 
 ## Build it yourself
 
 You need Node 22.12 or newer and two packaging tools.
 
-| Distribution | Tools                                                                      |
-| ------------ | -------------------------------------------------------------------------- |
-| Arch Linux   | `sudo pacman -S --needed nodejs npm rpm-tools libarchive libxcrypt-compat` |
-| Fedora       | `sudo dnf install nodejs npm rpm-build bsdtar libxcrypt-compat`            |
-| Ubuntu       | `sudo apt install rpm libarchive-tools`, plus Node from nodejs.org         |
+| Distribution | Tools |
+| --- | --- |
+| Arch Linux | `sudo pacman -S --needed nodejs npm rpm-tools libarchive libxcrypt-compat` |
+| Fedora | `sudo dnf install nodejs npm rpm-build bsdtar libxcrypt-compat` |
+| Ubuntu | `sudo apt install rpm libarchive-tools`, plus Node from nodejs.org |
 
 ```sh
 git clone https://github.com/muizzyranking/chinwag.git

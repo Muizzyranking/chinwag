@@ -1,24 +1,28 @@
+---
+description: "How Chinwag behaves on Wayland and X11, and notes for different desktops and window managers."
+---
+
 # Desktop notes
 
 Chinwag has no code for any particular desktop or window manager. It relies on
 standard Linux pieces, and your desktop decides how they behave.
 
-| Feature                   | Needs                                                                             |
-| ------------------------- | --------------------------------------------------------------------------------- |
-| Notifications             | A notification daemon, and `notify-send`                                          |
-| Tray icon                 | A bar or panel with a StatusNotifier tray. GNOME needs an AppIndicator extension. |
-| Opening links             | `xdg-mime`, from `xdg-utils`                                                      |
-| Screen sharing on Wayland | `xdg-desktop-portal` with the backend for your desktop                            |
+| Feature | Needs |
+| --- | --- |
+| Notifications | A notification daemon, and `notify-send` |
+| Tray icon | A bar or panel with a StatusNotifier tray. GNOME needs an AppIndicator extension. |
+| Opening links | `xdg-mime`, from `xdg-utils` |
+| Screen sharing on Wayland | `xdg-desktop-portal` with the backend for your desktop |
 
 With the tray off, closing a window quits Chinwag. See [Tray and startup](/startup).
 
 ## Window class
 
-| Window                  | Class (Wayland app ID)                         |
-| ----------------------- | ---------------------------------------------- |
-| Chinwag                 | `chinwag`                                      |
-| Chinwag run from source | `chinwag-dev`                                  |
-| A separate app          | `chinwag-<id>`, for example `chinwag-whatsapp` |
+| Window | Class (Wayland app ID) |
+| --- | --- |
+| Chinwag | `chinwag` |
+| Chinwag run from source | `chinwag-dev` |
+| A separate app | `chinwag-<id>`, for example `chinwag-whatsapp` |
 
 The pattern `^chinwag(-.*)?$` matches all of them.
 
