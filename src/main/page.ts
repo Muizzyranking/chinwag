@@ -1,12 +1,12 @@
 /** The web page of one app, shown in a tab or in a window of its own. */
-import { clipboard, type Input, Menu, type WebContents, WebContentsView } from 'electron';
+import { clipboard, type Input, ipcMain, Menu, net, type WebContents, WebContentsView } from 'electron';
 import { type AppEntry, belongsTo, homeUrl, staysInside } from '../shared/apps';
 import { unreadFrom } from '../shared/layout';
 import { parseLink, toWebUrl } from '../shared/links';
 import { addressFor } from '../shared/routing';
 import { type ChatLink, deliver, refusedDuringClick } from './deliver';
 import { ensureSiteIcon } from './icons';
-import { preload } from './paths';
+import { asset, preload } from './paths';
 import { sessionFor } from './web';
 
 export interface PageEvents {
@@ -21,6 +21,29 @@ export interface PageEvents {
 const pages = new Map<number, AppPage>();
 /** Finds the app a message came from. */
 export const pageOf = (contents: WebContents): AppPage | undefined => pages.get(contents.id);
+
+/** Load errors that mean the network is the problem. */
+const NETWORK_ERRORS = new Set([-7, -21, -105, -106, -109, -118, -130]);
+const BANNER_HEIGHT = 46;
+
+// One check for every page: is there a connection?
+let watching: NodeJS.Timeout | undefined;
+let wasOnline = true;
+function watchNetwork(): void {
+  if (watching) return;
+  watching = setInterval(() => {
+    const online = net.isOnline();
+    if (online === wasOnline) return;
+    wasOnline = online;
+    for (const page of pages.values()) page.network(online);
+  }, 2000);
+  watching.unref();
+}
+
+ipcMain.handle('offline:retry', (event) => {
+  for (const page of pages.values()) if (page.banner.webContents === event.sender) return page.retryNow();
+  return false;
+});
 
 function contextMenu(contents: WebContents): void {
   contents.on('context-menu', (_event, p) => {
@@ -50,6 +73,13 @@ export class AppPage {
   private retry: NodeJS.Timeout | undefined;
   private fresh = true;
   private closed = false;
+  private failed = false;
+  private failedUrl = '';
+  private offline = false;
+  private shown = true;
+  private box: Electron.Rectangle = { x: 0, y: 0, width: 0, height: 0 };
+  /** Shown over the top of the page while there is no connection. */
+  readonly banner: WebContentsView;
 
   constructor(
     public entry: AppEntry,
@@ -66,6 +96,14 @@ export class AppPage {
         backgroundThrottling: false, // keeps notifications timely while hidden
       },
     });
+    this.banner = new WebContentsView({
+      webPreferences: { preload: preload('offline'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+    });
+    void this.banner.webContents.loadFile(asset('ui/offline.html')).catch(() => {});
+    this.banner.setVisible(false);
+    wasOnline = net.isOnline();
+    watchNetwork();
+
     const contents = this.view.webContents;
     const id = contents.id;
     pages.set(id, this);
@@ -79,6 +117,8 @@ export class AppPage {
       this.events.unreadChanged();
     });
     contents.on('did-finish-load', () => {
+      this.failed = false;
+      this.refreshBanner();
       if (!belongsTo(this.entry, contents.getURL())) return;
       void ensureSiteIcon(this.entry, contents.session).then((added) => {
         if (added) this.events.iconChanged();
@@ -93,6 +133,11 @@ export class AppPage {
     });
     contents.on('did-fail-load', (_event, code, _description, url, isMainFrame) => {
       if (!isMainFrame || code === -3) return; // -3: replaced by another navigation
+      if (NETWORK_ERRORS.has(code)) {
+        this.failed = true;
+        this.failedUrl = url;
+        this.refreshBanner();
+      }
       clearTimeout(this.retry);
       this.retry = setTimeout(() => {
         if (!this.closed) void contents.loadURL(url).catch(() => {});
@@ -108,6 +153,71 @@ export class AppPage {
         if (!this.closed) contents.reload();
       }, 1000);
     });
+  }
+
+  /** Adds the page, and the strip that can appear over it, to a window. */
+  attach(parent: Electron.View): void {
+    parent.addChildView(this.view);
+    parent.addChildView(this.banner); // added last, so it sits on top
+  }
+
+  detach(parent: Electron.View): void {
+    parent.removeChildView(this.banner);
+    parent.removeChildView(this.view);
+  }
+
+  setBounds(box: Electron.Rectangle): void {
+    this.box = box;
+    this.view.setBounds(box);
+    this.layoutBanner();
+  }
+
+  setVisible(visible: boolean): void {
+    this.shown = visible;
+    this.view.setVisible(visible);
+    this.layoutBanner();
+  }
+
+  private layoutBanner(): void {
+    const { x, y, width, height } = this.box;
+    const show = this.offline && this.shown;
+    if (show) this.banner.setBounds({ x, y, width, height: Math.min(BANNER_HEIGHT, height) });
+    this.banner.setVisible(show);
+  }
+
+  private refreshBanner(): void {
+    const show = this.failed || !net.isOnline();
+    if (show === this.offline) return;
+    this.offline = show;
+    this.layoutBanner();
+  }
+
+  /** The connection went down or came back. */
+  network(online: boolean): void {
+    if (this.closed) return;
+    if (!online) {
+      this.refreshBanner();
+      return;
+    }
+    // Back online: reload now rather than waiting for the next retry.
+    this.refreshBanner();
+    if (this.failed || !this.view.webContents.getURL()) this.reloadNow();
+    else this.view.webContents.reload();
+  }
+
+  /** The Retry button. Says whether there is a connection to retry with. */
+  retryNow(): boolean {
+    const online = net.isOnline();
+    if (online) this.reloadNow();
+    return online;
+  }
+
+  private reloadNow(): void {
+    clearTimeout(this.retry);
+    const contents = this.view.webContents;
+    const url = this.failed && this.failedUrl ? this.failedUrl : contents.getURL();
+    if (url && url !== 'about:blank') void contents.loadURL(url).catch(() => {});
+    else void contents.loadURL(homeUrl(this.entry)).catch(() => {});
   }
 
   private guard(contents: WebContents): void {
@@ -175,6 +285,7 @@ export class AppPage {
   destroy(): void {
     this.closed = true;
     clearTimeout(this.retry);
+    this.banner.webContents.close();
     this.view.webContents.close();
   }
 }

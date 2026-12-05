@@ -1,0 +1,42 @@
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 0 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+}
+.strip svg {
+  color: var(--danger);
+}
+.text {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.text strong {
+  font-weight: 600;
+}
+.text span {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  .text span {
+    display: none;
+  }
+}

@@ -227,8 +227,8 @@ export function runHub(settings: Settings): void {
     bar?.setBounds(boxes.bar);
     panel?.setBounds(boxes.page);
     for (const [id, page] of pages) {
-      page.view.setBounds(boxes.page);
-      page.view.setVisible(id === active);
+      page.setBounds(boxes.page);
+      page.setVisible(id === active);
     }
   }
 
@@ -267,8 +267,8 @@ export function runHub(settings: Settings): void {
     const page = new AppPage(entry, pageEvents);
     pages.set(entry.id, page);
     lastUsed.set(entry.id, Date.now());
-    page.view.setVisible(false);
-    (window as BaseWindow).contentView.addChildView(page.view);
+    page.setVisible(false);
+    page.attach((window as BaseWindow).contentView);
     return { page, created: true };
   }
 
@@ -276,7 +276,7 @@ export function runHub(settings: Settings): void {
     const page = pages.get(id);
     if (!page) return;
     pages.delete(id);
-    window?.contentView.removeChildView(page.view);
+    if (window) page.detach(window.contentView);
     page.destroy();
     updateTitle();
   }
