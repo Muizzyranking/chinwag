@@ -23,6 +23,7 @@ import {
 import { type AppEntry, createApp, homeUrl, type NewApp } from '../shared/apps';
 import { CATALOG, catalogApp } from '../shared/catalog';
 import { layout, type Shortcut, shortcut } from '../shared/layout';
+import { hungButtons, hungChoice } from '../shared/recovery';
 import { choiceKey, destinations, linksIn, schemesOf } from '../shared/routing';
 import { applyTemplate } from '../shared/rules';
 import type { Mode, Settings } from '../shared/settings';
@@ -75,6 +76,7 @@ export function runHub(settings: Settings): void {
   let switching = false;
   let ready = false;
   let staggerTimer: NodeJS.Timeout | undefined;
+  let hang: { id: number; controller: AbortController } | undefined;
   const queued: string[][] = [];
 
   const tabs = () => settings.mode === 'tabs';
@@ -268,6 +270,49 @@ export function runHub(settings: Settings): void {
     next();
   }
 
+  /** Offers a way out of a page that Chromium reports as unresponsive. */
+  function waitForPage(page: AppPage): void {
+    if (hang || page.view.webContents.isDestroyed()) return;
+    const id = page.view.webContents.id;
+    const controller = new AbortController();
+    hang = { id, controller };
+    const canSleep = tabs();
+    const options: Electron.MessageBoxOptions = {
+      type: 'warning',
+      title: 'Chinwag',
+      message: `${page.entry.name} is not responding`,
+      detail: canSleep
+        ? 'Wait a little longer, reload the page, or put the tab to sleep to free it.'
+        : 'Wait a little longer, or reload the page.',
+      buttons: hungButtons(canSleep),
+      defaultId: 0,
+      cancelId: 0,
+      signal: controller.signal,
+    };
+    const parent = window?.isVisible() ? window : undefined;
+    void (parent ? dialog.showMessageBox(parent, options) : dialog.showMessageBox(options))
+      .then(({ response }) => {
+        if (hang?.controller !== controller) return;
+        hang = undefined;
+        if (page.view.webContents.isDestroyed()) return;
+        const choice = hungChoice(response, canSleep);
+        if (choice === 'reload') page.view.webContents.reload();
+        else if (choice === 'sleep') {
+          dropPage(page.entry.id);
+          publish();
+        }
+      })
+      .catch(() => {
+        if (hang?.controller === controller) hang = undefined;
+      });
+  }
+
+  function pageRecovered(page: AppPage): void {
+    if (hang?.id !== page.view.webContents.id) return;
+    hang.controller.abort();
+    hang = undefined;
+  }
+
   function updateTitle(): void {
     const unread = unreadTotal();
     const name = find(active)?.name ?? 'Chinwag';
@@ -290,6 +335,8 @@ export function runHub(settings: Settings): void {
       else openOutside(url);
     },
     input: onInput,
+    unresponsive: (page) => waitForPage(page),
+    responsive: (page) => pageRecovered(page),
   };
 
   /** Loads an app into the window if it is not there. */
@@ -368,6 +415,8 @@ export function runHub(settings: Settings): void {
     });
     window.on('closed', () => {
       clearTimeout(staggerTimer);
+      hang?.controller.abort();
+      hang = undefined;
       for (const view of [bar, panel]) view?.webContents.close();
       for (const page of pages.values()) page.destroy();
       pages.clear();
@@ -815,6 +864,8 @@ export function runHub(settings: Settings): void {
   app.on('before-quit', () => {
     quitting = true;
     clearTimeout(staggerTimer);
+    hang?.controller.abort();
+    hang = undefined;
   });
   app.on('will-quit', stopNotifications);
   app.on('window-all-closed', () => quitIfIdle());

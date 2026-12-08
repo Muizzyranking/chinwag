@@ -16,6 +16,9 @@ export interface PageEvents {
   link(url: string, from: AppEntry): void;
   /** Every key press, so shortcuts work wherever the focus is. */
   input(event: Electron.Event, input: Input): void;
+  /** The page stopped responding, or started again. */
+  unresponsive(page: AppPage): void;
+  responsive(page: AppPage): void;
 }
 
 const pages = new Map<number, AppPage>();
@@ -73,6 +76,7 @@ export class AppPage {
   private retry: NodeJS.Timeout | undefined;
   private fresh = true;
   private closed = false;
+  private stuck = false;
   private failed = false;
   private failedUrl = '';
   private offline = false;
@@ -110,6 +114,12 @@ export class AppPage {
     contents.once('destroyed', () => pages.delete(id));
     this.guard(contents);
 
+    contents.on('unresponsive', () => {
+      if (this.stuck) return;
+      this.stuck = true;
+      this.events.unresponsive(this);
+    });
+    contents.on('responsive', () => this.recover());
     contents.on('page-title-updated', (_event, title) => {
       const unread = unreadFrom(title);
       if (unread === this.unread) return;
@@ -117,6 +127,7 @@ export class AppPage {
       this.events.unreadChanged();
     });
     contents.on('did-finish-load', () => {
+      this.recover();
       this.failed = false;
       this.refreshBanner();
       if (!belongsTo(this.entry, contents.getURL())) return;
@@ -149,6 +160,7 @@ export class AppPage {
     });
     contents.on('render-process-gone', (_event, details) => {
       if (details.reason === 'clean-exit') return;
+      this.recover();
       setTimeout(() => {
         if (!this.closed) contents.reload();
       }, 1000);
@@ -190,6 +202,13 @@ export class AppPage {
     if (show === this.offline) return;
     this.offline = show;
     this.layoutBanner();
+  }
+
+  /** Tells the window a frozen page is alive again, so it can close any prompt. */
+  private recover(): void {
+    if (!this.stuck) return;
+    this.stuck = false;
+    this.events.responsive(this);
   }
 
   /** The connection went down or came back. */
@@ -284,6 +303,7 @@ export class AppPage {
 
   destroy(): void {
     this.closed = true;
+    this.recover();
     clearTimeout(this.retry);
     this.banner.webContents.close();
     this.view.webContents.close();

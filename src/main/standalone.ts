@@ -1,8 +1,9 @@
 /** "Separate apps": this process is one app with one window. */
-import { app, BaseWindow, type Input, Menu, nativeTheme } from 'electron';
+import { app, BaseWindow, dialog, type Input, Menu, nativeTheme } from 'electron';
 import { keepsRunning } from '../shared/actions';
 import type { AppEntry } from '../shared/apps';
 import { shortcut } from '../shared/layout';
+import { hungButtons, hungChoice } from '../shared/recovery';
 import { addressFor, destinations, linksIn } from '../shared/routing';
 import type { Settings } from '../shared/settings';
 import { syncEntries } from './entries';
@@ -23,6 +24,7 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
   let page: AppPage | undefined;
   let tray: AppTray | undefined;
   let quitting = false;
+  let hang: { controller: AbortController } | undefined;
   const queued: string[][] = [];
 
   /** The newest link in the arguments that this app opens. */
@@ -73,6 +75,8 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
         else openOutside(url);
       },
       input: onInput,
+      unresponsive: () => waitForPage(),
+      responsive: () => pageRecovered(),
     });
     window.contentView.addChildView(page.view);
     window.on('resize', fit);
@@ -83,6 +87,8 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
       window?.hide();
     });
     window.on('closed', () => {
+      hang?.controller.abort();
+      hang = undefined;
       page?.destroy();
       page = window = undefined;
       app.quit();
@@ -96,6 +102,40 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
     window?.show();
     window?.focus();
     page?.view.webContents.focus();
+  }
+
+  /** Offers a way out when Chromium says the page has stopped responding. */
+  function waitForPage(): void {
+    if (hang || !page || page.view.webContents.isDestroyed()) return;
+    const controller = new AbortController();
+    hang = { controller };
+    const options: Electron.MessageBoxOptions = {
+      type: 'warning',
+      title: 'Chinwag',
+      message: `${entry.name} is not responding`,
+      detail: 'Wait a little longer, or reload the page.',
+      buttons: hungButtons(false),
+      defaultId: 0,
+      cancelId: 0,
+      signal: controller.signal,
+    };
+    const parent = window?.isVisible() ? window : undefined;
+    void (parent ? dialog.showMessageBox(parent, options) : dialog.showMessageBox(options))
+      .then(({ response }) => {
+        if (hang?.controller !== controller) return;
+        hang = undefined;
+        if (!page || page.view.webContents.isDestroyed()) return;
+        if (hungChoice(response, false) === 'reload') page.view.webContents.reload();
+      })
+      .catch(() => {
+        if (hang?.controller === controller) hang = undefined;
+      });
+  }
+
+  function pageRecovered(): void {
+    if (!hang) return;
+    hang.controller.abort();
+    hang = undefined;
   }
 
   // Tab shortcuts and Ctrl+, are left to the site, which often uses them itself.
@@ -163,6 +203,8 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
   flushBeforeQuit();
   app.on('before-quit', () => {
     quitting = true;
+    hang?.controller.abort();
+    hang = undefined;
   });
   app.on('will-quit', stopNotifications);
   app.on('second-instance', (_event, argv) => {
