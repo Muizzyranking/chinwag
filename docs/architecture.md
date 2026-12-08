@@ -35,7 +35,7 @@ Only the hub writes `settings.json`.
 | `src/main/index.ts` | Decides which part this process plays; applies the display setting |
 | `src/main/hub.ts` | Settings window, tabs, tray, changes to apps |
 | `src/main/standalone.ts` | One app in its own window |
-| `src/main/page.ts` | A loaded site: navigation rules, retries, unread count |
+| `src/main/page.ts` | A loaded site: navigation rules, retries, unread count, unresponsive recovery |
 | `src/main/web.ts` | Sessions and permissions |
 | `src/main/links.ts`, `register.ts`, `deliver.ts` | Choosing where a link goes, claiming schemes, handing WhatsApp links over |
 | `src/ui/`, `assets/ui/` | Settings page and tab bar |
@@ -84,9 +84,21 @@ the Add dialog are cached as `catalog-<type>` and copied when an app is added.
 
 ## The display setting
 
-Chromium picks X11 or Wayland before any application code runs. When a saved choice
-is missing from the command line, Chinwag restarts itself once with
-`--ozone-platform` added. Launcher entries it writes include the flag already.
+Chromium picks X11 or Wayland before any application code runs. When the saved choice
+(`--ozone-platform=x11` or `--ozone-platform=wayland`, or `--ozone-platform-hint=auto` for
+Automatic) is missing from the command line, Chinwag restarts itself once with the flag
+added. Launcher entries it writes include the flag already.
+
+## Start-up and recovery
+
+In the tab layout the first tab loads at once. The others load one at a time, each after
+the previous page finishes or after a short wait, so several heavy sites do not start
+together.
+
+When Chromium reports a page as unresponsive, Chinwag offers **Wait**, **Reload** and, in
+tabs, **Sleep tab**. **Clear cache** removes cached files and Service Worker storage but keeps
+the app's sign-in; **Sign out** removes all of its data. The active app's developer tools
+open with **Ctrl+Shift+I** or `--devtools`.
 
 ## Security
 

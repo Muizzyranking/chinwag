@@ -28,6 +28,26 @@ office Wi-Fi) sign you in on a web page first; do that, then press **Retry now**
 Some sign-in providers refuse apps like this. For company single sign-on, add the login
 domain under **Other domains it signs in through** when you add the app as **Any website**.
 
+## An app stays on its loading screen
+
+Open the app's options and press **Clear cache**. This clears cached files and Service
+Worker storage but keeps the sign-in, so you do not have to scan a QR code or sign in
+again. Then open the app once more.
+
+If that does not help, **Sign out** deletes the app's sign-in and data on this computer.
+Use it only when you are ready to sign in from the start.
+
+## A page freezes or stops responding
+
+Chromium reports a frozen page to Chinwag. A dialog offers **Wait**, **Reload**, and, in
+the tab layout, **Sleep tab**. Sleeping unloads the tab until you open it again, which
+frees its memory without deleting anything.
+
+For a page that misbehaves in another way, press **Ctrl+Shift+I** (or start with
+`chinwag --devtools`) to open its developer tools. The **Console** shows errors and the
+**Network** tab shows requests that never finish. Check what you share: the page may put
+message text in an error.
+
 ## No notifications
 
 - Install a notification daemon and `notify-send` (`libnotify`).
@@ -52,9 +72,16 @@ On Hyprland, sway or i3, add a line to the window manager's config. See
 
 ## Lag on Wayland
 
-Set **Display system** to **X11** and restart. See [Desktop notes](/desktop#lag-on-wayland).
+**Automatic** asks Chromium to pick Wayland or X11 for your desktop (`--ozone-platform-hint=auto`).
+If Chinwag still lags or loads slowly on a Wayland desktop, set **Display system** to
+**Wayland** and restart. If native Wayland lags on your hardware, set it to **X11** instead.
+See [Desktop notes](/desktop#lag-on-wayland).
 If it is still slow, press **Copy report** soon after a slow start and attach it to an issue.
 
 ## Start from scratch
 
-Quit Chinwag, then delete `~/.config/Chinwag`. That also deletes all sign-ins.
+To clear one app instead, open its options and press **Sign out**. That deletes its
+sign-in and data but keeps the app in your list.
+
+To clear everything, quit Chinwag, then delete `~/.config/Chinwag`. That also deletes all
+sign-ins.

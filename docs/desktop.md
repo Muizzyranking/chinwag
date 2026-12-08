@@ -28,18 +28,18 @@ The pattern `^chinwag(-.*)?$` matches all of them.
 
 ## Lag on Wayland
 
-If scrolling or typing lags, open **Settings** and set **Display system** to **X11**,
-then press **Restart now**. This has fixed it on an Intel Skylake laptop running
-Hyprland. The cause is not yet known, so try it and see.
+When **Display system** is **Automatic**, Chinwag passes `--ozone-platform-hint=auto` so
+Chromium uses Wayland on a Wayland desktop and X11 on an X11 desktop. If scrolling, typing
+or loading still lags:
 
-The same choice from a terminal, remembered if you had not chosen before:
+1. Open **Settings → Preferences**, set **Display system** to **Wayland**, and press
+   **Restart now** (or run `chinwag --ozone-platform=wayland`).
+2. If native Wayland lags on your graphics hardware (this happened on an Intel Skylake
+   laptop running Hyprland), set **Display system** to **X11** and restart
+   (`chinwag --ozone-platform=x11`).
 
-```sh
-chinwag --ozone-platform=x11
-```
-
-X11 apps on a Wayland session run through XWayland. With fractional scaling they
-can look blurred.
+X11 apps on a Wayland session run through XWayland. With fractional scaling they can look
+blurred.
 
 ### Still slow?
 
@@ -47,6 +47,9 @@ Open **Settings** and press **Copy report** soon after a slow start, then attach
 to an issue. It records how recent launches started, what graphics features were in
 use and how much memory was free. Links on the command line are removed. It also
 prints with `chinwag --report`.
+
+Press **Ctrl+Shift+I** (or start with `chinwag --devtools`) to open the page's developer
+tools and see console errors or a request that never finishes.
 
 ## Hyprland
 

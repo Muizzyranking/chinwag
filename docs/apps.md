@@ -53,6 +53,7 @@ Click an app's row to open its options.
 | Open its web links here | Links to this service, clicked in other apps, open in this one. |
 | Icon | Choose your own image, or fetch the site's again. |
 | Links it opens | The link types it handles. Add your own. See [Links](/links). |
+| Data | **Clear cache** clears cached files and Service Worker storage, but keeps the sign-in. **Sign out** deletes the app's sign-in and data on this computer; the app stays in your list. |
 
 ## The row buttons
 
@@ -64,6 +65,9 @@ Click an app's row to open its options.
 
 Removing deletes the app's sign-in and data from this computer, and its launcher entry.
 It cannot be undone.
+
+To delete only the sign-in, use **Sign out** in the app's options instead. The app stays
+in your list, and you can sign in again when you open it.
 
 ## Reordering
 

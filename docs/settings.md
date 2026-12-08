@@ -36,18 +36,20 @@ Everything in **Settings → Preferences**. Changes apply straight away unless n
 
 | Setting | Choices | What it does |
 | --- | --- | --- |
-| Display system | Automatic, Wayland, X11 | Which windowing system Chromium uses. Changing it needs a restart; a banner offers **Restart now**. If scrolling or typing lags on Wayland, try X11. See [Troubleshooting](/troubleshooting). |
+| Display system | Automatic, Wayland, X11 | Which windowing system Chromium uses. Automatic lets Chromium pick Wayland or X11 for your session. Changing it needs a restart; a banner offers **Restart now**. If scrolling, typing or loading lags on a Wayland desktop, try forcing **Wayland**, or try **X11** if native Wayland lags on your hardware. See [Desktop notes](/desktop#lag-on-wayland) and [Troubleshooting](/troubleshooting). |
 
 ## Help
 
 | Item | What it does |
 | --- | --- |
 | Diagnostic report | **Copy report** puts a note on the clipboard (and saves it) about how recent launches started, which graphics features were in use and how much memory was free. Links on the command line are removed. It holds no messages or sign-ins. Also `chinwag --report`. |
+| Developer tools | **Ctrl+Shift+I** opens the active app's developer tools. Also start with `chinwag --devtools`. Use them to see console errors and failed requests. |
 
 ## Settings that are per app
 
 These live in each app's options, see [Apps](/apps): turned on, shown in the tab bar or
-launcher, notifications, sleep when idle, web links, icon, link types.
+launcher, notifications, sleep when idle, web links, icon, link types, clearing the cache
+and signing out.
 
 ## Notifications
 

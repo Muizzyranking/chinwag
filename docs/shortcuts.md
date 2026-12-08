@@ -11,6 +11,7 @@ description: "Keyboard shortcuts for switching tabs and apps in Chinwag."
 | Ctrl+Shift+B | Show or hide the tab bar | ✓ | |
 | Ctrl+, | Settings | ✓ | |
 | Ctrl+R | Reload | ✓ | ✓ |
+| Ctrl+Shift+I | Developer tools for the active app | ✓ | ✓ |
 | Ctrl+ +, Ctrl+ -, Ctrl+0 | Zoom | ✓ | ✓ |
 | Ctrl+W | Close the window | ✓ | ✓ |
 | Ctrl+Q | Quit | ✓ | ✓ |
@@ -29,5 +30,9 @@ chinwag --app=whatsapp           # open one app (separate layout)
 chinwag 'tg://resolve?domain=x'  # open a link
 chinwag --quit                   # quit Chinwag and every separate app
 chinwag --report                 # print a launch report
+chinwag --devtools               # open developer tools on launch
 chinwag --ozone-platform=x11     # choose X11 once (remembered if none was chosen)
 ```
+
+Developer tools show the page's console and network requests. They are meant for finding
+out why a page will not load, not for everyday use.
