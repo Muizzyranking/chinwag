@@ -862,7 +862,15 @@
     ),
     startupNote,
     el('h2', { class: 'group-title' }, 'Display'),
-    el('div', { class: 'card list-card' }, prefRow('Display system', 'If scrolling or typing lags on Wayland, try X11.', displaySelect.el)),
+    el(
+      'div',
+      { class: 'card list-card' },
+      prefRow(
+        'Display system',
+        'Automatic picks Wayland or X11 for your desktop. Switch here if scrolling, typing or loading lags.',
+        displaySelect.el,
+      ),
+    ),
     restartBanner,
     el('h2', { class: 'group-title' }, 'Help'),
     el(

@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import test from 'node:test';
 import { entry, letterIcon, quote } from '../src/shared/desktop';
-import { resolveDisplay } from '../src/shared/display';
+import { displayArgs, resolveDisplay } from '../src/shared/display';
 import { manifestIcons, pageIcons, ranked } from '../src/shared/icons';
 import { layout, shortcut, unreadFrom } from '../src/shared/layout';
 import { graphicsEnvironment } from '../src/shared/report';
@@ -29,10 +29,16 @@ test('unread counts', () => {
 });
 
 test('the saved display setting applies however the app is started', () => {
+  assert.deepEqual(displayArgs(null), ['--ozone-platform-hint=auto']);
+  assert.deepEqual(displayArgs('auto'), ['--ozone-platform-hint=auto']);
+  assert.deepEqual(displayArgs('wayland'), ['--ozone-platform=wayland']);
   assert.deepEqual(resolveDisplay(['app'], 'x11'), { save: null, restartWith: ['--ozone-platform=x11'] });
   assert.deepEqual(resolveDisplay(['app', '--ozone-platform=x11'], null), { save: 'x11', restartWith: [] });
   assert.deepEqual(resolveDisplay(['app', '--ozone-platform=wayland'], 'x11'), { save: null, restartWith: [] });
-  assert.deepEqual(resolveDisplay(['app'], 'auto'), { save: null, restartWith: [] });
+  assert.deepEqual(resolveDisplay(['app'], null), { save: null, restartWith: ['--ozone-platform-hint=auto'] });
+  assert.deepEqual(resolveDisplay(['app'], 'auto'), { save: null, restartWith: ['--ozone-platform-hint=auto'] });
+  assert.deepEqual(resolveDisplay(['app', '--ozone-platform-hint=auto'], 'auto'), { save: null, restartWith: [] });
+  assert.deepEqual(resolveDisplay(['app', '--ozone-platform-hint=auto'], 'x11'), { save: null, restartWith: ['--ozone-platform=x11'] });
 });
 
 test('launcher entries are escaped', () => {
