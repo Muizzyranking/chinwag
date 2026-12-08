@@ -26,6 +26,7 @@ import { layout, type Shortcut, shortcut } from '../shared/layout';
 import { choiceKey, destinations, linksIn, schemesOf } from '../shared/routing';
 import { applyTemplate } from '../shared/rules';
 import type { Mode, Settings } from '../shared/settings';
+import { startupQueue } from '../shared/startup';
 import type { UiChoice, UiScheme, UiState } from '../shared/ui';
 import { syncEntries } from './entries';
 import {
@@ -73,6 +74,7 @@ export function runHub(settings: Settings): void {
   let quitting = false;
   let switching = false;
   let ready = false;
+  let staggerTimer: NodeJS.Timeout | undefined;
   const queued: string[][] = [];
 
   const tabs = () => settings.mode === 'tabs';
@@ -236,6 +238,36 @@ export function runHub(settings: Settings): void {
 
   const unreadTotal = () => [...pages.values()].reduce((sum, p) => sum + p.unread, 0);
 
+  /** Loads the other tabs one at a time, so several heavy sites do not start together. */
+  function staggerLoad(ids: readonly string[]): void {
+    clearTimeout(staggerTimer);
+    let at = 0;
+    const next = (): void => {
+      clearTimeout(staggerTimer);
+      if (quitting || !tabs()) return;
+      while (at < ids.length) {
+        const id = ids[at++];
+        if (!id) continue;
+        const entry = find(id);
+        if (!entry?.enabled || entry.sleep || pages.has(id)) continue;
+        const page = ensurePage(entry).page;
+        let done = false;
+        const step = (): void => {
+          if (done) return;
+          done = true;
+          clearTimeout(staggerTimer);
+          page.view.webContents.off('did-finish-load', step);
+          next();
+        };
+        page.view.webContents.once('did-finish-load', step);
+        staggerTimer = setTimeout(step, 4000);
+        page.load();
+        return;
+      }
+    };
+    next();
+  }
+
   function updateTitle(): void {
     const unread = unreadTotal();
     const name = find(active)?.name ?? 'Chinwag';
@@ -335,6 +367,7 @@ export function runHub(settings: Settings): void {
       window?.hide();
     });
     window.on('closed', () => {
+      clearTimeout(staggerTimer);
       for (const view of [bar, panel]) view?.webContents.close();
       for (const page of pages.values()) page.destroy();
       pages.clear();
@@ -344,12 +377,18 @@ export function runHub(settings: Settings): void {
 
     active = SETTINGS;
     if (tabs()) {
-      for (const entry of settings.apps) {
-        if (entry.enabled && !entry.sleep && entry.id !== linked) ensurePage(entry).page.load();
+      const first = linked ?? tabbed(settings)[0]?.id;
+      const { now, later } = startupQueue(settings.apps, first);
+      for (const id of now) {
+        if (id === linked) continue; // select() below loads it with its link
+        const entry = find(id);
+        if (entry) ensurePage(entry).page.load();
       }
       active = tabbed(settings)[0]?.id ?? SETTINGS;
+      if (!linked) select(active);
+      staggerLoad(later.filter((id) => id !== linked));
     }
-    if (!linked) select(active);
+    if (!linked && !tabs()) select(active);
   }
 
   function show(id?: string, url?: string): void {
@@ -775,6 +814,7 @@ export function runHub(settings: Settings): void {
   flushBeforeQuit();
   app.on('before-quit', () => {
     quitting = true;
+    clearTimeout(staggerTimer);
   });
   app.on('will-quit', stopNotifications);
   app.on('window-all-closed', () => quitIfIdle());
