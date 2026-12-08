@@ -56,8 +56,9 @@ installs each package on Ubuntu, Fedora and Arch. To publish a release, set the
 version in `package.json`, commit, and push a matching tag:
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+tag="v$(node -p "require('./package.json').version")"
+git tag "$tag"
+git push origin "$tag"
 ```
 
 ## Publishing these pages

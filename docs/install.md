@@ -46,10 +46,11 @@ You should see `OK` next to the file you downloaded.
 
 ### A specific version
 
-Replace `latest/download` with `download/v1.0.0` (or any other tag):
+Replace `latest/download` with `download/<tag>`, where `<tag>` is the release tag
+(it starts with `v`):
 
 ```sh
-curl -LO https://github.com/muizzyranking/chinwag/releases/download/v1.0.0/chinwag-linux-x64.pacman
+curl -LO https://github.com/muizzyranking/chinwag/releases/download/<tag>/chinwag-linux-x64.pacman
 ```
 
 ### Any distribution: the AppImage

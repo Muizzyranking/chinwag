@@ -28,7 +28,7 @@ body:
     attributes:
       label: Chinwag version
       description: Shown at the bottom of the Chinwag window (Settings).
-      placeholder: "1.0.0"
+      placeholder: "e.g. 1.0.1"
     validations:
       required: true
   - type: dropdown
