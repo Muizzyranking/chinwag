@@ -1,7 +1,7 @@
 {
   "name": "chinwag",
   "productName": "Chinwag",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turn web apps like WhatsApp, Discord and Slack into Linux desktop apps, as separate windows or tabs",
   "keywords": [
     "linux",
