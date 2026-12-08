@@ -34,7 +34,11 @@ export type Action =
   | { do: 'catalog-icons' }
   | { do: 'icon'; id: string; choose: boolean }
   | { do: 'report' }
-  | { do: 'restart' };
+  | { do: 'restart' }
+  /** Clears cached files and Service Worker storage, keeping the app's sign-in. */
+  | { do: 'clear-cache'; id: string }
+  /** Deletes the app's sign-in and data, but keeps the app in the list. */
+  | { do: 'sign-out'; id: string };
 
 /** The answer to an action: empty, or why it could not be done. */
 export interface Outcome {

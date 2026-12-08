@@ -15,7 +15,7 @@ import { recordLaunch } from './report';
 import { pageShortcut } from './shortcuts';
 import { loadSettings } from './store';
 import { AppTray } from './tray';
-import { flushBeforeQuit, openOutside } from './web';
+import { clearCache, flushBeforeQuit, openOutside, sessionFor, wipe } from './web';
 
 export function runStandalone(initial: Settings, first: AppEntry): void {
   let settings = initial;
@@ -138,6 +138,17 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
     hang = undefined;
   }
 
+  /** Clears the cache or the sign-in when another process, or the user, asks. */
+  async function dataAction(argv: readonly string[]): Promise<boolean> {
+    const signOut = argv.includes('--sign-out');
+    if (!signOut && !argv.includes('--clear-cache')) return false;
+    sessionFor(entry);
+    if (signOut) await wipe(entry.id);
+    else await clearCache(entry.id);
+    page?.view.webContents.reload();
+    return true;
+  }
+
   // Tab shortcuts and Ctrl+, are left to the site, which often uses them itself.
   function onInput(event: Electron.Event, input: Input): void {
     const action = shortcut(input)?.action;
@@ -180,7 +191,7 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
     if (!tray && window && !window.isVisible()) app.quit();
   }
 
-  function handle(argv: readonly string[]): void {
+  async function handle(argv: readonly string[]): Promise<void> {
     if (argv.includes('--quit')) {
       app.quit();
       return;
@@ -195,6 +206,10 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
       entry = found;
       if (page) page.entry = found;
     }
+    if (await dataAction(argv)) {
+      if (argv.includes('--once')) app.quit();
+      return;
+    }
     const link = linkIn(argv);
     if (link) page?.open(link);
     if (!argv.includes('--hidden')) show();
@@ -208,14 +223,14 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
   });
   app.on('will-quit', stopNotifications);
   app.on('second-instance', (_event, argv) => {
-    if (page) handle(argv);
+    if (page) void handle(argv);
     else queued.push(argv);
   });
   app.on('window-all-closed', () => app.quit());
 
   void app
     .whenReady()
-    .then(() => {
+    .then(async () => {
       recordLaunch(`app ${entry.id}`);
       Menu.setApplicationMenu(null);
       listenForNotifications({
@@ -223,10 +238,15 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
         clicked: show,
       });
       nativeTheme.themeSource = settings.theme;
+      const acted = await dataAction(process.argv);
+      if (acted && process.argv.includes('--once')) {
+        app.quit();
+        return;
+      }
       create(linkIn(process.argv));
       refreshTray();
       if (!process.argv.includes('--hidden')) show();
-      queued.splice(0).forEach(handle);
+      for (const argv of queued.splice(0)) await handle(argv);
     })
     .catch((error: unknown) => {
       console.error(error);

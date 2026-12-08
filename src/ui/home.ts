@@ -458,51 +458,51 @@
     }
   }
 
-  // Remove an app, after asking
+  // Removing an app or signing out, after asking
   const confirmDialog = dialog();
   const confirmTitle = el('h2');
+  const confirmText = el('p', { class: 'muted' });
+  const confirmCancel = el('button', { class: 'btn', type: 'button', onclick: () => confirmDialog.close() });
+  const confirmButton = el('button', { class: 'btn solid-danger', type: 'button' });
   let confirmId = '';
+  let confirmKind: 'remove' | 'sign-out' = 'remove';
   confirmDialog.style.width = 'min(440px, calc(100vw - 32px))';
   confirmDialog.append(
     el('div', { class: 'dialog-head' }, el('div', { class: 'grow' }, confirmTitle)),
-    el(
-      'div',
-      { class: 'dialog-body' },
-      el(
-        'p',
-        { class: 'muted' },
-        'Its sign-in and data on this computer are deleted, and any launcher entry goes with it. This cannot be undone.',
-      ),
-    ),
-    el(
-      'div',
-      { class: 'dialog-foot' },
-      el('span', { class: 'grow' }),
-      el('button', { class: 'btn', type: 'button', onclick: () => confirmDialog.close() }, 'Keep it'),
-      el(
-        'button',
-        {
-          class: 'btn solid-danger',
-          type: 'button',
-          onclick: async () => {
-            const id = confirmId;
-            confirmDialog.close();
-            const out = await act({ do: 'remove', id });
-            if (!out.error) {
-              toast('App removed.');
-              if (detail === id) appDialog.close();
-            }
-          },
-        },
-        'Remove app',
-      ),
-    ),
+    el('div', { class: 'dialog-body' }, confirmText),
+    el('div', { class: 'dialog-foot' }, el('span', { class: 'grow' }), confirmCancel, confirmButton),
   );
+  confirmButton.addEventListener('click', async () => {
+    const id = confirmId;
+    const kind = confirmKind;
+    confirmDialog.close();
+    const out = kind === 'remove' ? await act({ do: 'remove', id }) : await act({ do: 'sign-out', id });
+    if (out.error) return;
+    toast(kind === 'remove' ? 'App removed.' : 'Signed out.');
+    if (kind === 'remove' && detail === id) appDialog.close();
+  });
   function askRemove(id: string): void {
     const a = app(id);
     if (!a) return;
     confirmId = id;
+    confirmKind = 'remove';
     confirmTitle.textContent = `Remove ${a.name}?`;
+    confirmText.textContent =
+      'Its sign-in and data on this computer are deleted, and any launcher entry goes with it. This cannot be undone.';
+    confirmCancel.textContent = 'Keep it';
+    confirmButton.textContent = 'Remove app';
+    confirmDialog.showModal();
+  }
+  function askSignOut(id: string): void {
+    const a = app(id);
+    if (!a) return;
+    confirmId = id;
+    confirmKind = 'sign-out';
+    confirmTitle.textContent = `Sign out of ${a.name}?`;
+    confirmText.textContent =
+      'Its sign-in and data on this computer are deleted. The app stays in your list, and you can sign in again next time.';
+    confirmCancel.textContent = 'Cancel';
+    confirmButton.textContent = 'Sign out';
     confirmDialog.showModal();
   }
 
@@ -568,6 +568,34 @@
       ),
     ),
   );
+  const dataRow = el(
+    'div',
+    { class: 'line' },
+    el(
+      'div',
+      { class: 'text' },
+      el('b', {}, 'Data'),
+      el('small', {}, 'Clear the cache if the app will not load. Signing out deletes its sign-in on this computer.'),
+    ),
+    el(
+      'div',
+      { class: 'after' },
+      el(
+        'button',
+        {
+          class: 'btn small',
+          type: 'button',
+          onclick: async () => {
+            const out = await act({ do: 'clear-cache', id: detail });
+            if (!out.error) toast('Cache cleared.');
+          },
+        },
+        icon('refresh'),
+        'Clear cache',
+      ),
+      el('button', { class: 'btn small danger', type: 'button', onclick: () => askSignOut(detail) }, 'Sign out'),
+    ),
+  );
   const moveUp = el(
     'button',
     { class: 'btn icon', type: 'button', 'aria-label': 'Move up', onclick: () => void act({ do: 'move', id: detail, by: -1 }) },
@@ -586,6 +614,7 @@
       { class: 'dialog-body' },
       toggleGroup,
       iconRow,
+      dataRow,
       el(
         'div',
         { class: 'field' },

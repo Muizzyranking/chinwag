@@ -76,6 +76,14 @@ export function sessionFor(entry: AppEntry): Session {
   return target;
 }
 
+/** Clears cached files and Service Worker storage, keeping cookies and IndexedDB sign-in. */
+export async function clearCache(id: string): Promise<void> {
+  const target = sessions.get(id);
+  if (!target) return;
+  await target.clearStorageData({ storages: ['serviceworkers', 'cachestorage'] });
+  await target.clearCache();
+}
+
 /** Deletes an app's sign-in from a session this process has open. */
 export async function wipe(id: string): Promise<void> {
   const target = sessions.get(id);

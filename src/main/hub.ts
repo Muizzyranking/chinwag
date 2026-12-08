@@ -52,7 +52,7 @@ import { recordLaunch, reportText } from './report';
 import { pageShortcut } from './shortcuts';
 import { saveSettings } from './store';
 import { AppTray } from './tray';
-import { flushBeforeQuit, isOpen, openOutside, wipe } from './web';
+import { clearCache, flushBeforeQuit, isOpen, openOutside, sessionFor, wipe } from './web';
 
 const SETTINGS = 'settings';
 const IDLE = Number(process.env.CHINWAG_SLEEP_MS) || 10 * 60_000;
@@ -239,6 +239,11 @@ export function runHub(settings: Settings): void {
   // ---------- Apps shown as tabs ----------
 
   const unreadTotal = () => [...pages.values()].reduce((sum, p) => sum + p.unread, 0);
+
+  const reloadPage = (id: string): void => {
+    const page = pages.get(id);
+    if (page && !page.view.webContents.isDestroyed()) page.view.webContents.reload();
+  };
 
   /** Loads the other tabs one at a time, so several heavy sites do not start together. */
   function staggerLoad(ids: readonly string[]): void {
@@ -822,6 +827,45 @@ export function runHub(settings: Settings): void {
         const error = tabs() ? null : await stopApps();
         if (error) return { error };
         restart();
+        return {};
+      }
+      case 'clear-cache': {
+        const entry = find(action.id);
+        if (!entry) return {};
+        let message = `Clearing the cache for ${entry.name}…`;
+        if (tabs()) {
+          sessionFor(entry);
+          await clearCache(entry.id);
+          reloadPage(entry.id);
+          message = `Cache cleared for ${entry.name}.`;
+        } else if (!entry.enabled) {
+          return { error: `Turn ${entry.name} on first, then clear its cache.` };
+        } else if (isRunning(entry.id)) {
+          start(settings, [`--app=${entry.id}`, '--clear-cache']);
+        } else {
+          start(settings, [`--app=${entry.id}`, '--clear-cache', '--hidden', '--once']);
+        }
+        say(message);
+        publish();
+        return {};
+      }
+      case 'sign-out': {
+        const entry = find(action.id);
+        if (!entry) return {};
+        let message = `Signing out of ${entry.name}…`;
+        if (tabs()) {
+          sessionFor(entry);
+          await wipe(entry.id);
+          reloadPage(entry.id);
+          message = `Signed out of ${entry.name}.`;
+        } else if (isRunning(entry.id)) {
+          start(settings, [`--app=${entry.id}`, '--sign-out']);
+        } else {
+          fs.rmSync(appDir(entry.id), { recursive: true, force: true });
+          message = `Signed out of ${entry.name}.`;
+        }
+        say(message);
+        publish();
         return {};
       }
     }
