@@ -26,7 +26,20 @@ export function layout(width: number, height: number, position: TabPosition, vis
 
 export type Shortcut =
   | { action: 'select'; index: number }
-  | { action: 'settings' | 'toggle-bar' | 'next' | 'previous' | 'quit' | 'close' | 'reload' | 'zoom-in' | 'zoom-out' | 'zoom-reset' };
+  | {
+      action:
+        | 'settings'
+        | 'toggle-bar'
+        | 'next'
+        | 'previous'
+        | 'quit'
+        | 'close'
+        | 'reload'
+        | 'devtools'
+        | 'zoom-in'
+        | 'zoom-out'
+        | 'zoom-reset';
+    };
 
 const plain: Record<string, Exclude<Shortcut, { action: 'select' }>['action']> = {
   ',': 'settings',
@@ -52,6 +65,7 @@ export function shortcut(input: {
   const key = input.key.toLowerCase();
   if (key === 'tab') return { action: input.shift ? 'previous' : 'next' };
   if (input.shift && key === 'b') return { action: 'toggle-bar' };
+  if (input.shift && key === 'i') return { action: 'devtools' };
   if (input.shift && key !== '+') return null; // "+" needs Shift on many keyboards
   if (/^[1-9]$/.test(key)) return { action: 'select', index: Number(key) - 1 };
   const action = plain[key];

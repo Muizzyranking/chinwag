@@ -17,8 +17,10 @@ test('shortcuts', () => {
   const press = (key: string, shift = false, control = true) => shortcut({ type: 'keyDown', key, shift, control, alt: false, meta: false });
   assert.deepEqual(press('2'), { action: 'select', index: 1 });
   assert.deepEqual(press('B', true), { action: 'toggle-bar' });
+  assert.deepEqual(press('I', true), { action: 'devtools' });
   assert.deepEqual(press('Tab', true), { action: 'previous' });
   assert.equal(press('b'), null);
+  assert.equal(press('i'), null);
   assert.equal(press('1', false, false), null);
 });
 

@@ -318,6 +318,12 @@ export function runHub(settings: Settings): void {
     hang = undefined;
   }
 
+  function openDevToolsForActive(): void {
+    const contents = pages.get(active)?.view.webContents;
+    if (!contents || contents.isDestroyed() || contents.isDevToolsOpened()) return;
+    contents.openDevTools({ mode: 'detach' });
+  }
+
   function updateTitle(): void {
     const unread = unreadTotal();
     const name = find(active)?.name ?? 'Chinwag';
@@ -901,6 +907,7 @@ export function runHub(settings: Settings): void {
     // Tabbed apps keep notifying whatever Chinwag was started to do.
     if (first && tabs()) createWindow();
     if (first && tabs() && !hidden && urls.length) window?.show();
+    if (argv.includes('--devtools')) openDevToolsForActive();
     quitIfIdle();
   }
 

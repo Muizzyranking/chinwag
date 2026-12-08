@@ -104,6 +104,12 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
     page?.view.webContents.focus();
   }
 
+  function openDevTools(): void {
+    const contents = page?.view.webContents;
+    if (!contents || contents.isDestroyed() || contents.isDevToolsOpened()) return;
+    contents.openDevTools({ mode: 'detach' });
+  }
+
   /** Offers a way out when Chromium says the page has stopped responding. */
   function waitForPage(): void {
     if (hang || !page || page.view.webContents.isDestroyed()) return;
@@ -207,12 +213,14 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
       if (page) page.entry = found;
     }
     if (await dataAction(argv)) {
+      if (argv.includes('--devtools')) openDevTools();
       if (argv.includes('--once')) app.quit();
       return;
     }
     const link = linkIn(argv);
     if (link) page?.open(link);
     if (!argv.includes('--hidden')) show();
+    if (argv.includes('--devtools')) openDevTools();
   }
 
   flushBeforeQuit();
@@ -246,6 +254,7 @@ export function runStandalone(initial: Settings, first: AppEntry): void {
       create(linkIn(process.argv));
       refreshTray();
       if (!process.argv.includes('--hidden')) show();
+      if (process.argv.includes('--devtools')) openDevTools();
       for (const argv of queued.splice(0)) await handle(argv);
     })
     .catch((error: unknown) => {
